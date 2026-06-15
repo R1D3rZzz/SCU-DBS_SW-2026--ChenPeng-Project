@@ -1,6 +1,12 @@
 "use strict";
 const db = require("../coSqlite3");
 
+function DateStr(date) {
+	let month = String(date.getMonth() + 1).padStart(2, "0");
+	let day = String(date.getDate()).padStart(2, "0");
+	return date.getFullYear() + "-" + month + "-" + day;
+}
+
 exports.AddReader = function* (req, res) {
 	let body = req.body;
 	let rID = (body.rID || "").trim();
@@ -153,7 +159,7 @@ exports.QueryUnreturned = function* (req, res) {
 		if (borrowDate) {
 			let d = new Date(borrowDate);
 			d.setDate(d.getDate() + 60);
-			dueDate = d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
+			dueDate = DateStr(d);
 			if (new Date() > d) {
 				isOverdue = "是";
 			}

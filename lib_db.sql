@@ -25,11 +25,11 @@ create table readers
 
 create table borrow
 (
+	borrowID integer primary key autoincrement,
 	rID varchar(8) not null,
 	bID varchar(30) not null,
 	borrowDate varchar(10) not null,
 	returnDate varchar(10),
-	primary key(rID,bID,borrowDate),
 	foreign key(rID) references readers(rID),
 	foreign key(bID) references books(bID)
 );

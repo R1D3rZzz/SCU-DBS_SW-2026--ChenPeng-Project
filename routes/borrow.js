@@ -1,6 +1,12 @@
 "use strict";
 const db = require("../coSqlite3");
 
+function DateStr(date) {
+	let month = String(date.getMonth() + 1).padStart(2, "0");
+	let day = String(date.getDate()).padStart(2, "0");
+	return date.getFullYear() + "-" + month + "-" + day;
+}
+
 exports.BorrowBook = function* (req, res) {
 	let body = req.body;
 	let rID = (body.rID || "").trim();
@@ -44,9 +50,11 @@ exports.BorrowBook = function* (req, res) {
 
 	// do borrow
 	let today = new Date();
-	let dateStr = today.getFullYear() + "-" + (today.getMonth() + 1) + "-" + today.getDate();
-	yield db.execSQL("insert into borrow(rID,bID,borrowDate,returnDate) values(?,?,?,null)", [rID, bID, dateStr]);
-	yield db.execSQL("update books set stock=stock-1 where bID=?", [bID]);
+	let dateStr = DateStr(today);
+	yield db.execSQL([
+		{ sql: "insert into borrow(rID,bID,borrowDate,returnDate) values(?,?,?,null)", args: [rID, bID, dateStr] },
+		{ sql: "update books set stock=stock-1 where bID=?", args: [bID] }
+	], true);
 	return "<html><body><div id='result' style='display:none'>0</div>成功</body></html>";
 };
 
@@ -83,9 +91,11 @@ exports.ReturnBook = function* (req, res) {
 	// do return - calculate overdue days
 	let borrowDate = borrows[0].borrowDate;
 	let today = new Date();
-	let dateStr = today.getFullYear() + "-" + (today.getMonth() + 1) + "-" + today.getDate();
-	yield db.execSQL("update borrow set returnDate=? where rID=? and bID=? and returnDate is null", [dateStr, rID, bID]);
-	yield db.execSQL("update books set stock=stock+1 where bID=?", [bID]);
+	let dateStr = DateStr(today);
+	yield db.execSQL([
+		{ sql: "update borrow set returnDate=? where rID=? and bID=? and returnDate is null", args: [dateStr, rID, bID] },
+		{ sql: "update books set stock=stock+1 where bID=?", args: [bID] }
+	], true);
 
 	// check overdue
 	let borrowD = new Date(borrowDate);
